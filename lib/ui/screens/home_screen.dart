@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'add_cards_screen.dart';
 import '../widgets/customCard.dart';
 import '../widgets/financeCard.dart';
 import '../widgets/transactionsCard.dart';
@@ -11,6 +12,14 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  List<Map<String, dynamic>> userCards = [];
+
+  String _maskCardNumber(String number) {
+    if (number.length <= 4) return number;
+    String last4 = number.substring(number.length - 4);
+    return '***$last4';
+  }
+
   @override
   Widget build(BuildContext context) {
     return SafeArea(
@@ -24,10 +33,10 @@ class _HomeScreenState extends State<HomeScreen> {
                 children: [
                   Row(
                     children: [
-                      CircleAvatar(
+                      const CircleAvatar(
                         radius: 25,
                         backgroundImage: NetworkImage(
-                          "https://i.pinimg.com/736x/0b/97/6f/0b976f0a7aa1aa43870e1812eee5a55d.jpg",
+                          "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ4YreOWfDX3kK-QLAbAL4ufCPc84ol2MA8Xg&s",
                         ),
                       ),
                       const SizedBox(width: 10),
@@ -44,7 +53,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 ],
               ),
             ),
+
             const SizedBox(height: 30),
+
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 15),
               child: Column(
@@ -61,13 +72,15 @@ class _HomeScreenState extends State<HomeScreen> {
                 ],
               ),
             ),
+
             const SizedBox(height: 20),
+
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 15),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: const [
-                  Text(
+                children: [
+                  const Text(
                     "CARDS",
                     style: TextStyle(
                       fontSize: 17,
@@ -75,23 +88,41 @@ class _HomeScreenState extends State<HomeScreen> {
                       color: Colors.grey,
                     ),
                   ),
-                  Row(
-                    children: [
-                      Text(
-                        "Add",
-                        style: TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w500,
-                          color: Color(0xff9B79F1),
+                  InkWell(
+                    onTap: () async {
+                      final newCard = await Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const AddCardScreen(),
                         ),
-                      ),
-                      Icon(Icons.add, size: 19, color: Color(0xff9B79F1)),
-                    ],
+                      );
+
+                      if (newCard != null) {
+                        setState(() {
+                          userCards.add(newCard);
+                        });
+                      }
+                    },
+                    child: const Row(
+                      children: [
+                        Text(
+                          "Add",
+                          style: TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w500,
+                            color: Color(0xff9B79F1),
+                          ),
+                        ),
+                        Icon(Icons.add, size: 19, color: Color(0xff9B79F1)),
+                      ],
+                    ),
                   ),
                 ],
               ),
             ),
+
             const SizedBox(height: 10),
+
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 15),
@@ -100,63 +131,33 @@ class _HomeScreenState extends State<HomeScreen> {
                   CustomCard(
                     title: 'Credit card',
                     amount: '\$5,230',
-                    cardNumber: '*** 4433',
+                    cardNumber: _maskCardNumber('1234567812344433'),
                     date: '02/30',
                     gradientColors: [Color(0xFF8E2DE2), Color(0xFF4A00E0)],
                     cardType: 'VISA',
                   ),
-                  CustomCard(
-                    title: "Credit card",
-                    amount: "\$2,400",
-                    cardNumber: "*** 4567",
-                    date: "05/30",
-                    gradientColors: [Color(0xFF000000), Color(0xFF434343)],
-                    cardType: 'VISA',
-                  ),
-                  CustomCard(
-                    title: "Credit card",
-                    amount: "\$2,400",
-                    cardNumber: "*** 4567",
-                    date: "05/30",
-                    gradientColors: [Colors.indigo, Colors.lightBlueAccent],
-                    cardType: 'VISA',
-                  ),
-                  CustomCard(
-                    title: "Credit card",
-                    amount: "\$2,400",
-                    cardNumber: "*** 4567",
-                    date: "05/30",
-                    gradientColors: [Colors.cyan, Colors.blueAccent],
-                    cardType: 'VISA',
-                  ),
-                  CustomCard(
-                    title: "Credit card",
-                    amount: "\$2,400",
-                    cardNumber: "*** 4567",
-                    date: "05/30",
-                    gradientColors: [Colors.pink, Colors.purpleAccent],
-                    cardType: 'VISA',
-                  ),
-                  CustomCard(
-                    title: "Credit card",
-                    amount: "\$2,400",
-                    cardNumber: "*** 4567",
-                    date: "05/30",
-                    gradientColors: [Colors.green, Colors.teal],
-                    cardType: 'VISA',
-                  ),
-                  CustomCard(
-                    title: "Credit card",
-                    amount: "\$2,400",
-                    cardNumber: "*** 4567",
-                    date: "05/30",
-                    gradientColors: [Colors.blue, Colors.purple],
-                    cardType: 'VISA',
-                  ),
+                  const SizedBox(width: 10),
+
+                  for (var card in userCards)
+                    Padding(
+                      padding: const EdgeInsets.only(left: 10),
+                      child: CustomCard(
+                        title: card["title"] ?? '',
+                        amount: "\$${card["amount"] ?? '0'}",
+                        cardNumber: _maskCardNumber(card["cardNumber"] ?? ''),
+                        date: card["date"] ?? '',
+                        gradientColors: card["gradientColors"] != null
+                            ? List<Color>.from(card["gradientColors"])
+                            : [Color(0xFF8E2DE2), Color(0xFF4A00E0)],
+                        cardType: card["cardType"] ?? 'VISA',
+                      ),
+                    ),
                 ],
               ),
             ),
-            const SizedBox(height: 10),
+
+            const SizedBox(height: 20),
+
             Padding(
               padding: const EdgeInsets.all(15),
               child: Row(
@@ -183,7 +184,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     color: 0xff9B79F1,
                   ),
                   FinanceCard(
-                    title: 'Finance analysis',
+                    title: 'Finance',
                     logo: 'finance.png',
                     color: 0xFF667eea,
                   ),
@@ -197,33 +198,29 @@ class _HomeScreenState extends State<HomeScreen> {
                     logo: 'offers.png',
                     color: 0xFFff416c,
                   ),
-                  FinanceCard(
-                    title: 'Bills',
-                    logo: 'bills.png',
-                    color: 0xFFf7971e,
-                  ),
                 ],
               ),
             ),
-            SizedBox(height: 10),
+
+            const SizedBox(height: 20),
+
             Container(
               width: double.infinity,
-
               decoration: BoxDecoration(
                 color: Colors.grey.withOpacity(0.1),
-                borderRadius: BorderRadius.only(
+                borderRadius: const BorderRadius.only(
                   topLeft: Radius.circular(15),
                   topRight: Radius.circular(15),
                 ),
               ),
               child: Column(
-                children: [
+                children: const [
                   SizedBox(height: 10),
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 15),
+                    padding: EdgeInsets.symmetric(horizontal: 15),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: const [
+                      children: [
                         Text(
                           "LAST TRANSACTIONS",
                           style: TextStyle(

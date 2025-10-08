@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 class CardScreen extends StatefulWidget {
   const CardScreen({super.key});
 
@@ -9,6 +10,6 @@ class CardScreen extends StatefulWidget {
 class _CardScreenState extends State<CardScreen> {
   @override
   Widget build(BuildContext context) {
-    return Scaffold();
+    return Scaffold(body: Center(child: Text("Card Screen")));
   }
 }

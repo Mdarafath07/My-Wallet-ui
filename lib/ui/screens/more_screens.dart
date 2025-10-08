@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 class MoreScreens extends StatefulWidget {
   const MoreScreens({super.key});
 
@@ -9,6 +10,6 @@ class MoreScreens extends StatefulWidget {
 class _MoreScreensState extends State<MoreScreens> {
   @override
   Widget build(BuildContext context) {
-    return Scaffold();
+    return Scaffold(body: Center(child: Text("More Screen")));
   }
 }
